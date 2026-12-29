@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/@aliou/pi-guardrails@0.24.2/schema.json",
+  "version": "0.24.2",
+  "enabled": true,
+  "applyBuiltinDefaults": true,
+  "onboarding": {
+    "completed": true,
+    "version": "0.24.2"
+  }
+}
