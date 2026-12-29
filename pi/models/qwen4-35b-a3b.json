@@ -21,7 +21,8 @@
             "maxTokensField": "max_tokens",
             "thinkingFormat": "chat-template",
             "chatTemplateKwargs": {
-              "reasoning_effort": { "$var": "thinking.effort" }
+              "enable_thinking": { "$var": "thinking.enabled" },
+              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true }
             }
           }
         }

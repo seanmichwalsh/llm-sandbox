@@ -1,0 +1,37 @@
+# Radiance config for Qwen4-35B-A3B on a 16 GB RX 9070 XT with 32 GB of RAM.
+# Reference: docs/GUIDE.md at https://git.stilldeadco.de/radiance/radiance-ro
+server:
+  host: 127.0.0.1 # Only reachable through the socket set up by server-entry.sh.
+  port: 8000
+
+cards: [0] # Card 0 is the dGPU in my system.
+
+memory:
+  gpu-headroom-mib: 1024 # VRAM left free for the desktop.
+
+models:
+  qwen4-35b-a3b:
+    model: /models/qwen4-35b-a3b-iq3r-v4-df2-1215.rad
+    tp: 1
+    max-num-seqs: 1
+    # Keep equal to contextWindow in pi/models/qwen4-35b-a3b.json.
+    max-model-len: 131072
+    kv-cache-dtype: i8
+
+    # The model is bigger than VRAM: keep the most used experts on the card and
+    # the rest in pinned RAM. The 19 GiB n-gram table is read from disk, and the
+    # vision encoder too, since Pi only sends text.
+    placement: expert_tiered
+    # RAM for the experts that don't fit in VRAM (about 5.3 GiB, plus slack for when
+    # the desktop uses more VRAM). Must be set: the default is 0 and fails to load.
+    host-pool-mib: 8192
+    ngram-placement: disk
+    vision-tower-placement: disk
+    checkpoint-slots: 32 # About 2 GiB of RAM, so follow-up turns reuse the prompt.
+
+    num-speculative-tokens: 3
+
+    temp: 1.0
+    top-p: 0.95
+    top-k: 20
+    min-p: 0

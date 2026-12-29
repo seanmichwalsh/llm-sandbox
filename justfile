@@ -3,7 +3,7 @@ set default-list
 # Build all images
 build: build-server build-proxy build-pi
 
-# Build the llama.cpp server image.
+# Build the Radiance server image.
 build-server:
     podman build --target server -t llm-server "{{ justfile_directory() }}"
 
@@ -29,8 +29,11 @@ download-model: proxy
 up: download-model
     podman run -d --replace --name llm-server --network none \
         --device /dev/kfd --device /dev/dri --security-opt label=disable --group-add keep-groups \
-        --cap-drop=all --security-opt no-new-privileges \
-        -v llm-models:/models:ro -v llm-model-sock:/run/model:z llm-server
+        --cap-drop=all --security-opt no-new-privileges --init --read-only \
+        --security-opt seccomp="{{ justfile_directory() }}/radiance/seccomp.json" \
+        -v llm-models:/models:ro -v llm-model-sock:/run/model:z \
+        -v "{{ justfile_directory() }}/scripts/server-entry.sh:/opt/radiance/bin/server-entry:ro,z" \
+        -v "{{ justfile_directory() }}/radiance/qwen4-35b-a3b.yaml:/etc/radiance.yaml:ro,z" llm-server
 
 # Start the internet proxy if it isn't running.
 [private]
@@ -46,7 +49,7 @@ proxy:
 down:
     podman rm -f --ignore llm-server llm-proxy
 
-# Show the llama.cpp server logs.
+# Show the Radiance server logs.
 logs:
     podman logs -f llm-server
 
@@ -59,10 +62,15 @@ health:
     podman run --rm --network none -v llm-model-sock:/run/model:ro,z --entrypoint curl llm-pi \
         -sS --fail-with-body --unix-socket /run/model/model.sock http://localhost/health
 
-# List the GPUs llama.cpp sees.
+# List the GPUs the running server sees.
 devices:
-    podman run --rm --network none --device /dev/kfd --device /dev/dri \
-        --security-opt label=disable --group-add keep-groups llm-server --list-devices
+    podman logs llm-server | grep 'device:'
+
+# Validate the Radiance config without starting the server.
+check-config:
+    podman run --rm --network none --read-only --cap-drop=all --entrypoint radiance \
+        -v "{{ justfile_directory() }}/radiance/qwen4-35b-a3b.yaml:/etc/radiance.yaml:ro,z" \
+        llm-server --config /etc/radiance.yaml --check
 
 # Run Pi with internet and read-write access to a mounted workspace.
 pi dir=invocation_directory(): proxy (run-pi dir "-v llm-proxy-sock:/run/proxy:ro,z")

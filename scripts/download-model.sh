@@ -1,7 +1,7 @@
 #!/bin/bash
 # Downloads the model to /models through the proxy, skipping finished files.
 set -euo pipefail
-base=https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS
+base=https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/resolve/55a158458c48806f745b01dc5112ec418991bf88
 while read -r sha256 file; do
     [ -e "/models/$file" ] && continue
     echo "Downloading $file"
@@ -15,6 +15,5 @@ while read -r sha256 file; do
     fi
     mv "/models/$file.part" "/models/$file"
 done <<'FILES'
-9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832 Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
-419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4 Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+0be3650d8392a75be74faf43388d913a2fe76331567e2d2672c9436bfacfd852 qwen4-35b-a3b-iq3r-v4-df2-1215.rad
 FILES
