@@ -6,5 +6,31 @@
   "onboarding": {
     "completed": true,
     "version": "0.24.2"
+  },
+  "policies": {
+    "rules": [
+      {
+        "id": "key-and-credential-files",
+        "description": "Private keys, certificates, and credential files",
+        "patterns": [
+          { "pattern": "*.key" },
+          { "pattern": "*.pem" },
+          { "pattern": "*.p12" },
+          { "pattern": "*.pfx" },
+          { "pattern": ".netrc" },
+          { "pattern": ".git-credentials" },
+          { "pattern": "id_rsa" },
+          { "pattern": "id_ed25519" },
+          { "pattern": "id_ecdsa" },
+          { "pattern": "credentials.json" },
+          { "pattern": ".envrc" },
+          { "pattern": "*.env" },
+          { "pattern": ".env.*" }
+        ],
+        "protection": "noAccess",
+        "onlyIfExists": true,
+        "blockMessage": "Accessing {file} is not allowed. This file is a key, certificate, or credential file. Explain to the user why you want to access this file, and if changes are needed ask the user to make them."
+      }
+    ]
   }
 }
