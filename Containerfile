@@ -40,6 +40,7 @@ FROM quay.io/fedora/fedora-minimal:45 AS pi
 
 ARG PI_VERSION=1.12.0
 ARG PI_GUARDRAILS_VERSION=0.24.2
+ARG PI_CONTEXT_VIEW_VERSION=0.11.0
 RUN dnf5 install -y --setopt=install_weak_deps=False \
       bash ca-certificates curl diffutils fd-find findutils gawk git-core gzip jq \
       less nodejs24 nodejs24-bin nodejs24-full-i18n nodejs24-npm nodejs24-npm-bin patch procps-ng python3 ripgrep socat tar which \
@@ -52,7 +53,8 @@ RUN dnf5 install -y --setopt=install_weak_deps=False \
 # into the tmpfs that run-pi mounts there.
 COPY pi/extensions/ /root/.pi/agent/extensions/
 RUN export NPM_CONFIG_IGNORE_SCRIPTS=true \
-    && pi install "npm:@aliou/pi-guardrails@${PI_GUARDRAILS_VERSION}"
+    && pi install "npm:@aliou/pi-guardrails@${PI_GUARDRAILS_VERSION}" \
+    && pi install "npm:pi-context-view@${PI_CONTEXT_VIEW_VERSION}"
 
 # PI_OFFLINE only disables Pi's startup calls to pi.dev.
 ENV PI_OFFLINE=1 \
