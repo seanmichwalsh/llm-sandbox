@@ -1,0 +1,31 @@
+{
+  "providers": {
+    "local": {
+      "baseUrl": "http://127.0.0.1:18080/v1",
+      "api": "openai-completions",
+      "apiKey": "none",
+      "models": [
+        {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4 35B-A3B (local)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 131072,
+          "maxTokens": 16384,
+          "thinkingLevelMap": {
+            "off": "off", "minimal": null, "low": "low",
+            "medium": null, "high": "high", "xhigh": "xhigh"
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "maxTokensField": "max_tokens",
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "reasoning_effort": { "$var": "thinking.effort" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
