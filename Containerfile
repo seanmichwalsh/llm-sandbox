@@ -51,8 +51,9 @@ RUN dnf5 install -y --setopt=install_weak_deps=False \
  && npm cache clean --force \
  && git config --system --add safe.directory /workspace
 
-# Install Pi extensions and their config. Podman copies /root from the image
-# into the tmpfs that run-pi mounts there.
+# Install Pi extensions, their config, and the appended system prompt. Podman
+# copies /root from the image into the tmpfs that run-pi mounts there.
+COPY pi/prompts/APPEND_SYSTEM.md /root/.pi/agent/APPEND_SYSTEM.md
 COPY pi/extensions/ /root/.pi/agent/extensions/
 RUN export NPM_CONFIG_IGNORE_SCRIPTS=true \
     && pi install "npm:@aliou/pi-guardrails@${PI_GUARDRAILS_VERSION}" \
